@@ -51,18 +51,23 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ secrets.AWS_REGION }}
 
-      - name: SAM Build
-        run: sam build
+      - name: SAM Package
+        run: |
+          sam package \
+            --template-file template.yaml \
+            --output-template-file packaged.yaml \
+            --resolve-s3 \
+            --region ${{ secrets.AWS_REGION }}
 
       - name: SAM Deploy
         run: |
           sam deploy \
+            --template-file packaged.yaml \
             --no-confirm-changeset \
             --no-fail-on-empty-changeset \
             --stack-name tech-challenge-lambda \
             --capabilities CAPABILITY_IAM \
             --region ${{ secrets.AWS_REGION }} \
-            --resolve-s3 \
             --parameter-overrides \
               DBHost=${{ secrets.DB_HOST }} \
               DBUsername=${{ secrets.DB_USERNAME }} \
